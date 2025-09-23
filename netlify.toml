@@ -1,0 +1,20 @@
+[build]
+  command = "node generate-posts-index.js" # Chạy script để tạo posts-index.json
+  publish = "." # Thư mục chứa các file sẽ được deploy (thư mục gốc của repo)
+
+[context.production.environment]
+  NODE_VERSION = "18" # Đảm bảo môi trường build có Node.js
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  # Đây là một redirect "SPA fallback" - hữu ích nếu bạn có các đường dẫn không phải file HTML tĩnh
+  # Ví dụ: /bai-viet/ten-bai-viet sẽ được chuyển hướng về index.html và JS sẽ xử lý hiển thị
+  # Đối với cấu trúc hiện tại (post.html?slug=...), có thể không cần thiết,
+  # nhưng tốt cho việc mở rộng sau này.

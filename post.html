@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial=1.0">
+    <title id="post-title-meta">Chi tiết bài viết</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/marked.min.js"></script> <!-- Thư viện chuyển đổi Markdown -->
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Chi tiết bài viết</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="blog.html">Bài viết</a></li>
+                    <li><a href="admin/">Quản trị</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <article class="post-detail">
+            <h2 id="post-detail-title"></h2>
+            <p class="post-meta">Ngày đăng: <span id="post-detail-date"></span></p>
+            <div id="post-detail-content" class="post-content">
+                <!-- Nội dung bài viết sẽ được tải bằng JavaScript -->
+                <p>Đang tải nội dung bài viết...</p>
+            </div>
+            <a href="blog.html" class="back-link">&larr; Quay lại danh sách bài viết</a>
+        </article>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Website của tôi. Mọi quyền được bảo lưu.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

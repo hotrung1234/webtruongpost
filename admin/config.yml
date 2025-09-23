@@ -1,0 +1,20 @@
+backend:
+  name: git-gateway
+  branch: main # Thay thế bằng tên nhánh chính của bạn (master hoặc main)
+
+publish_mode: editorial_workflow # Tùy chọn: Bật quy trình xét duyệt bài viết
+media_folder: "_posts/uploads"   # Đường dẫn lưu trữ file media (ảnh) từ gốc repo
+public_folder: "/_posts/uploads" # Đường dẫn public để truy cập file media
+
+collections:
+  - name: "posts" # Tên collection
+    label: "Bài viết" # Tên hiển thị trong CMS
+    folder: "_posts" # Thư mục Netlify CMS sẽ lưu các bài viết
+    create: true # Cho phép tạo bài viết mới
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}" # Định dạng tên file
+    fields:
+      - {label: "Tiêu đề", name: "title", widget: "string", required: true}
+      - {label: "Slug (URL)", name: "slug", widget: "string", required: true, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', hint: "Ví dụ: 'bai-viet-moi-nhat', chỉ chứa chữ thường, số và dấu gạch ngang"}
+      - {label: "Ngày đăng", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false, required: true}
+      - {label: "Mô tả ngắn", name: "description", widget: "string", required: false, hint: "Tóm tắt ngắn gọn hiển thị trên danh sách bài viết"}
+      - {label: "Nội dung", name: "body", widget: "markdown", required: true}

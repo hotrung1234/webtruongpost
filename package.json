@@ -1,0 +1,16 @@
+{
+  "name": "my-awesome-blog",
+  "version": "1.0.0",
+  "description": "A static blog with Netlify CMS.",
+  "main": "generate-posts-index.js",
+  "scripts": {
+    "build": "node generate-posts-index.js",
+    "start": "node generate-posts-index.js && npx http-server ."
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
