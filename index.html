@@ -1,47 +1,515 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang Chủ - Website của tôi</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Facebook Group Posts Scraper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #111827;
+            color: #e5e7eb;
+            margin: 0;
+            padding: 2rem;
+        }
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        main {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        #controls, #results {
+            background-color: #1f2937;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #374151;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            border-bottom: 1px solid #374151;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 0.5rem;
+            background-color: #374151;
+            border: 1px solid #4b5563;
+            color: #e5e7eb;
+            border-radius: 0.25rem;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #2563eb;
+        }
+        #group-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1rem;
+        }
+        #group-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background-color: #374151;
+            border-radius: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+        #posts-container table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        #posts-container th, #posts-container td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+        }
+        #posts-container th {
+            background-color: #374151;
+        }
+        .modal {
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #1f2937;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #374151;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 0.5rem;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <h1>Chào mừng đến với Website của tôi!</h1>
-            <nav>
-                <ul>
-                    <li><a href="index.html">Trang chủ</a></li>
-                    <li><a href="blog.html">Bài viết</a></li>
-                    <li><a href="admin/">Quản trị</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    <div id="app">
+        <header>
+            <h1>Facebook Group Posts Scraper</h1>
+            <p>Scrape the latest posts from Facebook groups using Apify.</p>
+            <button id="settings-btn">Settings</button>
+        </header>
 
-    <main class="container">
-        <section class="hero">
-            <h2>Nơi chia sẻ những thông tin hữu ích</h2>
-            <p>Khám phá các bài viết mới nhất của chúng tôi về nhiều chủ đề thú vị.</p>
-            <a href="blog.html" class="button">Xem bài viết</a>
-        </section>
+        <main>
+            <div id="controls">
+                <div id="group-manager">
+                    <h2>Facebook Groups</h2>
+                    <ul id="group-list"></ul>
+                    <div id="add-group">
+                        <input type="text" id="new-group-url" placeholder="Enter Facebook group URL">
+                        <button id="add-group-btn">Add Group</button>
+                    </div>
+                </div>
 
-        <section class="latest-posts">
-            <h3>Bài viết mới nhất</h3>
-            <div id="latest-posts-container" class="post-grid">
-                <!-- Bài viết mới nhất sẽ được tải bằng JavaScript -->
+                <div id="scrape-settings">
+                    <h2>Scrape Settings</h2>
+                    <label for="post-count">Number of posts per group:</label>
+                    <input type="number" id="post-count" value="10" min="1" max="1000">
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" id="include-likes" checked>
+                            Include likes
+                        </label>
+                        <label>
+                            <input type="checkbox" id="include-comments" checked>
+                            Include comments
+                        </label>
+                    </div>
+                    <button id="scrape-btn">Start Scraping</button>
+                    <p id="scraping-status"></p>
+                </div>
             </div>
-            <a href="blog.html" class="button">Xem tất cả</a>
-        </section>
-    </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2024 Website của tôi. Mọi quyền được bảo lưu.</p>
+            <div id="results">
+                <div id="results-header">
+                    <h2>Results</h2>
+                    <div id="export-buttons">
+                        <button id="export-excel">Export to Excel</button>
+                        <button id="export-json">Export to JSON</button>
+                        <button id="export-csv">Export to CSV</button>
+                    </div>
+                </div>
+                <div id="posts-container">
+                    <p>No data yet. Select a group and start scraping.</p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p><strong>Disclaimer:</strong> Please respect Facebook's and Apify's terms of service. Scraping may have legal implications.</p>
+        </footer>
+
+        <div id="settings-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <h2>Settings</h2>
+                <div id="api-keys">
+                    <h3>Apify API Keys</h3>
+                    <textarea id="apify-keys" placeholder="Enter one API key per line"></textarea>
+                </div>
+                <div id="cookies-section">
+                    <h3>Facebook Cookies</h3>
+                    <label>
+                        <input type="checkbox" id="use-cookies">
+                        Use cookies for scraping
+                    </label>
+                    <textarea id="facebook-cookies" placeholder="Enter your Facebook cookies here"></textarea>
+                </div>
+                <button id="save-settings-btn">Save Settings</button>
+            </div>
         </div>
-    </footer>
+    </div>
 
-    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // State management
+            let groups = [];
+            let posts = [];
+            let loading = false;
+
+            // DOM elements
+            const groupList = document.getElementById('group-list');
+            const newGroupUrlInput = document.getElementById('new-group-url');
+            const addGroupBtn = document.getElementById('add-group-btn');
+            const postCountInput = document.getElementById('post-count');
+            const includeLikesCheckbox = document.getElementById('include-likes');
+            const includeCommentsCheckbox = document.getElementById('include-comments');
+            const scrapeBtn = document.getElementById('scrape-btn');
+            const scrapingStatus = document.getElementById('scraping-status');
+            const postsContainer = document.getElementById('posts-container');
+
+            // Settings Modal elements
+            const settingsBtn = document.getElementById('settings-btn');
+            const settingsModal = document.getElementById('settings-modal');
+            const closeModalBtn = document.querySelector('.close-btn');
+            const apifyKeysTextarea = document.getElementById('apify-keys');
+            const useCookiesCheckbox = document.getElementById('use-cookies');
+            const facebookCookiesTextarea = document.getElementById('facebook-cookies');
+            const saveSettingsBtn = document.getElementById('save-settings-btn');
+
+            // Load from localStorage
+            const loadState = () => {
+                const savedGroups = localStorage.getItem('facebook_groups_html');
+                if (savedGroups) {
+                    groups = JSON.parse(savedGroups);
+                } else {
+                    groups = [{ id: '1', url: 'https://www.facebook.com/groups/stablediffusion.vn', selected: true }];
+                }
+
+                apifyKeysTextarea.value = localStorage.getItem('apify_keys_html') || '';
+                useCookiesCheckbox.checked = localStorage.getItem('use_cookies_html') === 'true';
+                facebookCookiesTextarea.value = localStorage.getItem('facebook_cookies_html') || '';
+                renderGroups();
+            };
+
+            // Render functions
+            const renderGroups = () => {
+                groupList.innerHTML = '';
+                groups.forEach(group => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span>
+                            <input type="checkbox" ${group.selected ? 'checked' : ''} data-id="${group.id}">
+                            ${group.url}
+                        </span>
+                        <button data-id="${group.id}" class="delete-group-btn">&times;</button>
+                    `;
+                    groupList.appendChild(li);
+                });
+            };
+
+            const renderPosts = () => {
+                if (posts.length === 0) {
+                    postsContainer.innerHTML = '<p>No data yet. Select a group and start scraping.</p>';
+                    return;
+                }
+
+                const table = document.createElement('table');
+                const thead = document.createElement('thead');
+                const tbody = document.createElement('tbody');
+
+                let headers = ['Group', 'Text', 'Link', 'Timestamp'];
+                if (includeLikesCheckbox.checked) headers.push('Likes');
+                if (includeCommentsCheckbox.checked) headers.push('Comments');
+
+                thead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+
+                posts.forEach(post => {
+                    const tr = document.createElement('tr');
+                    let rowData = [
+                        post.groupUrl || 'N/A',
+                        post.text,
+                        `<a href="${post.link}" target="_blank">View Post</a>`,
+                        new Date(post.timestamp).toLocaleString('vi-VN')
+                    ];
+                    if (includeLikesCheckbox.checked) rowData.push(post.likes || 0);
+                    if (includeCommentsCheckbox.checked) rowData.push(post.comments || 0);
+
+                    tr.innerHTML = rowData.map(d => `<td>${d}</td>`).join('');
+                    tbody.appendChild(tr);
+                });
+
+                table.appendChild(thead);
+                table.appendChild(tbody);
+                postsContainer.innerHTML = '';
+                postsContainer.appendChild(table);
+            };
+
+            // Event Handlers
+            addGroupBtn.addEventListener('click', () => {
+                const url = newGroupUrlInput.value.trim();
+                if (url) {
+                    groups.push({ id: Date.now().toString(), url, selected: true });
+                    newGroupUrlInput.value = '';
+                    localStorage.setItem('facebook_groups_html', JSON.stringify(groups));
+                    renderGroups();
+                }
+            });
+
+            groupList.addEventListener('click', (e) => {
+                const target = e.target;
+                if (target.matches('.delete-group-btn')) {
+                    const id = target.getAttribute('data-id');
+                    groups = groups.filter(g => g.id !== id);
+                    localStorage.setItem('facebook_groups_html', JSON.stringify(groups));
+                    renderGroups();
+                } else if (target.matches('input[type="checkbox"]')) {
+                    const id = target.getAttribute('data-id');
+                    const group = groups.find(g => g.id === id);
+                    if (group) {
+                        group.selected = target.checked;
+                        localStorage.setItem('facebook_groups_html', JSON.stringify(groups));
+                    }
+                }
+            });
+
+            settingsBtn.addEventListener('click', () => settingsModal.style.display = 'block');
+            closeModalBtn.addEventListener('click', () => settingsModal.style.display = 'none');
+            window.addEventListener('click', (e) => {
+                if (e.target === settingsModal) {
+                    settingsModal.style.display = 'none';
+                }
+            });
+
+            saveSettingsBtn.addEventListener('click', () => {
+                localStorage.setItem('apify_keys_html', apifyKeysTextarea.value);
+                localStorage.setItem('use_cookies_html', useCookiesCheckbox.checked);
+                localStorage.setItem('facebook_cookies_html', facebookCookiesTextarea.value);
+                settingsModal.style.display = 'none';
+                alert('Settings saved!');
+            });
+
+            // Scraping Logic
+            const handleScrape = async () => {
+                const selectedGroups = groups.filter(g => g.selected);
+                if (selectedGroups.length === 0) {
+                    alert("Please select at least one group.");
+                    return;
+                }
+
+                const apiKeys = (localStorage.getItem('apify_keys_html') || '').split('\n').filter(k => k.trim());
+                const useCookies = localStorage.getItem('use_cookies_html') === 'true';
+                const cookies = localStorage.getItem('facebook_cookies_html') || '';
+
+                if (apiKeys.length === 0 && !useCookies) {
+                    alert("Please configure Apify API Key or Cookies in settings.");
+                    return;
+                }
+
+                loading = true;
+                posts = [];
+                renderPosts();
+                scrapeBtn.disabled = true;
+                scrapeBtn.textContent = 'Scraping...';
+                scrapingStatus.textContent = 'Starting...';
+
+                const allPosts = [];
+                let currentApiKeyIndex = 0;
+
+                for (let i = 0; i < selectedGroups.length; i++) {
+                    const group = selectedGroups[i];
+                    scrapingStatus.textContent = `Scraping group ${i + 1}/${selectedGroups.length}: ${group.url}`;
+
+                    const runInput = {
+                        startUrls: [{ url: group.url }],
+                        resultsLimit: parseInt(postCountInput.value, 10),
+                    };
+
+                    let success = false;
+                    for (let attempt = 0; attempt < apiKeys.length; attempt++) {
+                        const apiKey = apiKeys[currentApiKeyIndex % apiKeys.length];
+                        const actorUrl = `https://api.apify.com/v2/acts/apify~facebook-group-scraper/runs?token=${apiKey}`;
+
+                        try {
+                            const runResponse = await fetch(actorUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(runInput)
+                            });
+
+                            if (!runResponse.ok) {
+                                const errorData = await runResponse.json();
+                                throw new Error(`Failed to start actor run: ${errorData.error.message}`);
+                            }
+
+                        const runData = await runResponse.json();
+                        const { id: runId, defaultDatasetId: datasetId } = runData.data;
+
+                        // Poll for status
+                        let runStatus;
+                        do {
+                            scrapingStatus.textContent = `Scraping group ${i + 1}... Checking status.`;
+                            const statusUrl = `https://api.apify.com/v2/actor-runs/${runId}?token=${apiKey}`;
+                            const statusResponse = await fetch(statusUrl);
+                            const statusData = await statusResponse.json();
+                            runStatus = statusData.data.status;
+                            await new Promise(resolve => setTimeout(resolve, 5000)); // Poll every 5 seconds
+                        } while (runStatus === 'RUNNING' || runStatus === 'READY');
+
+                        if (runStatus !== 'SUCCEEDED') {
+                            throw new Error(`Actor run failed with status: ${runStatus}`);
+                        }
+
+                        const resultsUrl = `https://api.apify.com/v2/datasets/${datasetId}/items?token=${apiKey}`;
+                        const resultsResponse = await fetch(resultsUrl);
+                        const scrapedPosts = await resultsResponse.json();
+
+                        const postsWithGroup = scrapedPosts.map(post => ({
+                           ...post,
+                           link: post.url, // Remapping field for consistency
+                           groupUrl: group.url
+                        }));
+
+                        allPosts.push(...postsWithGroup);
+                        posts = [...allPosts];
+                        renderPosts();
+                        success = true;
+                        break; // Break the loop on success
+
+                    } catch (error) {
+                        console.error('Scrape error:', error);
+                        scrapingStatus.textContent = `Error with API key ${currentApiKeyIndex + 1}. Retrying...`;
+                        currentApiKeyIndex++;
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                    }
+                }
+                if (!success) {
+                    scrapingStatus.textContent = `All API keys failed for group ${group.url}.`;
+                }
+            }
+
+                loading = false;
+                scrapeBtn.disabled = false;
+                scrapeBtn.textContent = 'Start Scraping';
+                scrapingStatus.textContent = `Finished! Scraped ${allPosts.length} posts.`;
+            };
+
+            scrapeBtn.addEventListener('click', handleScrape);
+
+            // Export functionality
+            const exportJSON = () => {
+                const dataStr = JSON.stringify(posts, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `facebook-posts-${new Date().getTime()}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+            };
+
+            const exportCSV = () => {
+                let headers = ['Group', 'Text', 'Link', 'Timestamp'];
+                if (includeLikesCheckbox.checked) headers.push('Likes');
+                if (includeCommentsCheckbox.checked) headers.push('Comments');
+
+                const rows = posts.map(p => {
+                    let row = [
+                        p.groupUrl || 'N/A',
+                        `"${(p.text || '').replace(/"/g, '""')}"`,
+                        p.link,
+                        new Date(p.timestamp).toLocaleString('vi-VN')
+                    ];
+                    if (includeLikesCheckbox.checked) row.push(p.likes || 0);
+                    if (includeCommentsCheckbox.checked) row.push(p.comments || 0);
+                    return row;
+                });
+
+                const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `facebook-posts-${new Date().getTime()}.csv`;
+                link.click();
+                URL.revokeObjectURL(url);
+            };
+
+            const exportExcel = () => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+                script.onload = () => {
+                    const worksheetData = posts.map(p => {
+                        const row = {
+                            'Group': p.groupUrl || 'N/A',
+                            'Text': p.text,
+                            'Link': p.link,
+                            'Timestamp': new Date(p.timestamp).toLocaleString('vi-VN'),
+                        };
+                        if (includeLikesCheckbox.checked) row['Likes'] = p.likes || 0;
+                        if (includeCommentsCheckbox.checked) row['Comments'] = p.comments || 0;
+                        return row;
+                    });
+
+                    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+                    const workbook = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(workbook, worksheet, 'Posts');
+                    XLSX.writeFile(workbook, `facebook-posts-${new Date().getTime()}.xlsx`);
+                };
+                document.body.appendChild(script);
+            };
+
+            document.getElementById('export-json').addEventListener('click', exportJSON);
+            document.getElementById('export-csv').addEventListener('click', exportCSV);
+            document.getElementById('export-excel').addEventListener('click', exportExcel);
+
+            // Initial load
+            loadState();
+        });
+    </script>
 </body>
 </html>
