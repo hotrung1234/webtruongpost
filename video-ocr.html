@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video OCR - Nhận dạng ký tự tiếng Trung</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .container {
+            max-width: 800px;
+        }
+        #video-player {
+            width: 100%;
+            max-height: 450px;
+            background: #000;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        #result-text {
+            width: 100%;
+            height: 250px;
+            margin-top: 20px;
+            font-family: monospace;
+        }
+        .controls, .status {
+            margin-bottom: 20px;
+        }
+        #status-area {
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Video OCR - Nhận dạng ký tự tiếng Trung</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Trang chủ</a></li>
+                    <li><a href="blog.html">Bài viết</a></li>
+                    <li><a href="video-ocr.html">Video OCR</a></li>
+                    <li><a href="admin/">Quản trị</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="video-ocr-section">
+            <h2>Tải lên và xử lý video của bạn</h2>
+            <p>Chọn một tệp video, sau đó nhấn "Bắt đầu OCR" để nhận dạng văn bản tiếng Trung trong video.</p>
+
+            <div class="controls">
+                <label for="video-upload">Chọn tệp video:</label>
+                <input type="file" id="video-upload" accept="video/*">
+                <button id="start-ocr-btn" class="button" disabled>Bắt đầu OCR</button>
+            </div>
+
+            <video id="video-player" controls></video>
+
+            <div class="status">
+                <strong>Trạng thái:</strong> <span id="status-area">Chưa chọn video</span>
+            </div>
+
+            <div class="result">
+                <h3>Văn bản nhận dạng được:</h3>
+                <textarea id="result-text" placeholder="Văn bản được nhận dạng sẽ xuất hiện ở đây..."></textarea>
+                <button id="download-btn" class="button" disabled>Tải xuống file .txt</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Website của tôi. Mọi quyền được bảo lưu.</p>
+        </div>
+    </footer>
+
+    <!-- Tesseract.js from CDN -->
+    <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
+    <script src="js/video-ocr.js"></script>
+</body>
+</html>
